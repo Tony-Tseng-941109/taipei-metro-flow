@@ -48,45 +48,84 @@ daily["7日平均"] = daily["萬"].rolling(7, center=True, min_periods=4).mean()
 national = daily[daily["is_holiday"] & ~daily["is_weekend"]]     # 平日放假＝國定假日、補假
 makeup = daily[~daily["is_holiday"] & daily["is_weekend"]]       # 週末上班＝補班日
 
-fig, ax = plt.subplots(figsize=(14, 5.5))
-ax.plot(daily["date"], daily["萬"], color=BLUE, lw=0.8, alpha=0.6, label="每日總人次")
-ax.plot(daily["date"], daily["7日平均"], color="black", lw=1.6, label="7 日移動平均")
-ax.scatter(national["date"], national["萬"], color=RED, s=22, zorder=3, label="平日放假（國定假日、補假）")
-ax.scatter(makeup["date"], makeup["萬"], color="#55A868", marker="^", s=35, zorder=3, label="週六補班")
-# 標註最低的幾天：彼此至少相隔 10 天，避免同一個連假擠滿標籤
-lows = []
-for _, r in daily.sort_values("trips").iterrows():
-    if all(abs((r["date"] - d).days) >= 10 for d in lows):
-        lows.append(r["date"])
-        label = r["note"] or ("週日" if r["weekday"] == 7 else "")
-        ax.annotate(f"{r['date']:%m/%d} {label}\n{r['萬']:.0f} 萬", (r["date"], r["萬"]), xytext=(0, -30),
-                    textcoords="offset points", ha="center", fontsize=8, color=RED,
-                    arrowprops=dict(arrowstyle="-", color=RED, lw=0.6))
-    if len(lows) == 4:
-        break
-first = daily.iloc[0]
-if first["date"].month == 1 and first["date"].day == 1:
-    ax.annotate("元旦：凌晨時段在前一年 12 月的檔案\n（該月未載入，數字偏低）", (first["date"], first["萬"]),
-                xytext=(115, -25), textcoords="offset points", fontsize=7.5, color=GRAY,
-                arrowprops=dict(arrowstyle="-", color=GRAY, lw=0.6))
-top = daily.loc[daily["trips"].idxmax()]
-nye = "（跨年夜）" if (top["date"].month, top["date"].day) == (12, 31) else ""
-ax.annotate(f"{top['date']:%m/%d}{nye} 最高 {top['萬']:.0f} 萬", (top["date"], top["萬"]), xytext=(-10, 8),
-            textcoords="offset points", ha="right", fontsize=8)
-ax.xaxis.set_major_locator(mdates.MonthLocator())
-ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
-ax.set_ylabel("每日總人次（萬）")
-ax.set_ylim(0, daily["萬"].max() * 1.12)
-ax.set_title(f"全系統每日總運量（{PERIOD}）")
-ax.grid(alpha=0.3)
-ax.legend(loc="lower right", fontsize=9, ncol=2)
-save(fig, "02a_daily_total.png")
+MULTI_YEAR = (daily["date"].iloc[-1] - daily["date"].iloc[0]).days > 400
+
+# 長期間（多年）：每天的點太密，改畫「工作日／放假日各自的 28 日平均」看趨勢，並標出重大事件
+if MULTI_YEAR:
+    # 長條陰影＝事件期間；虛線＝資料口徑改變
+    EVENTS = [
+        ("2021-05-19", "2021-07-26", "COVID 三級警戒"),
+        ("2022-04-15", "2022-06-30", "Omicron 本土疫情"),
+    ]
+    BREAK = ("2023-05-23", "環狀線出站不再納入\n（約少 4.6 萬／日）")
+    fig, ax = plt.subplots(figsize=(14, 5.5))
+    ax.plot(daily["date"], daily["萬"], color="#B0B0B0", lw=0.4, label="每日總人次")
+    for flag, name, color in [(False, "工作日", BLUE), (True, "放假日", ORANGE)]:
+        s = daily[daily["is_holiday"] == flag].set_index("date")["萬"]
+        ax.plot(s.index, s.rolling("28D", min_periods=5).mean(), color=color, lw=1.8, label=f"{name}（28 日平均）")
+    for a, b, name in EVENTS:
+        ax.axvspan(pd.Timestamp(a), pd.Timestamp(b), color=RED, alpha=0.12)
+        ax.text(pd.Timestamp(a), daily["萬"].max() * 1.05, name, fontsize=8.5, color=RED)
+    ax.axvline(pd.Timestamp(BREAK[0]), color=GRAY, ls="--", lw=1)
+    ax.text(pd.Timestamp(BREAK[0]), 18, " " + BREAK[1], fontsize=8, color=GRAY, va="bottom")
+    low = daily.loc[daily["trips"].idxmin()]
+    top = daily.loc[daily["trips"].idxmax()]
+    ax.annotate(f"最低 {low['date']:%Y-%m-%d}\n{low['萬']:.0f} 萬", (low["date"], low["萬"]), xytext=(40, -5),
+                textcoords="offset points", fontsize=8, color=RED, arrowprops=dict(arrowstyle="-", color=RED, lw=0.6))
+    nye = "（跨年夜）" if (top["date"].month, top["date"].day) == (12, 31) else ""
+    ax.annotate(f"最高 {top['date']:%Y-%m-%d}{nye} {top['萬']:.0f} 萬", (top["date"], top["萬"]), xytext=(-10, 4),
+                textcoords="offset points", ha="right", fontsize=8)
+    ax.xaxis.set_major_locator(mdates.YearLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.set_xlim(daily["date"].iloc[0], daily["date"].iloc[-1])
+    ax.set_ylabel("每日總人次（萬）")
+    ax.set_ylim(0, daily["萬"].max() * 1.12)
+    ax.set_title(f"全系統每日總運量（{PERIOD}）")
+    ax.grid(alpha=0.3)
+    ax.legend(loc="lower left", fontsize=9, ncol=3)
+    save(fig, "02a_daily_total.png")
+
+# 單一年度：畫每天的值，標出國定假日、補班日與最低的幾天
+else:
+    fig, ax = plt.subplots(figsize=(14, 5.5))
+    ax.plot(daily["date"], daily["萬"], color=BLUE, lw=0.8, alpha=0.6, label="每日總人次")
+    ax.plot(daily["date"], daily["7日平均"], color="black", lw=1.6, label="7 日移動平均")
+    ax.scatter(national["date"], national["萬"], color=RED, s=22, zorder=3, label="平日放假（國定假日、補假）")
+    ax.scatter(makeup["date"], makeup["萬"], color="#55A868", marker="^", s=35, zorder=3, label="週六補班")
+    # 標註最低的幾天：彼此至少相隔 10 天，避免同一個連假擠滿標籤
+    lows = []
+    for _, r in daily.sort_values("trips").iterrows():
+        if all(abs((r["date"] - d).days) >= 10 for d in lows):
+            lows.append(r["date"])
+            label = r["note"] or ("週日" if r["weekday"] == 7 else "")
+            ax.annotate(f"{r['date']:%m/%d} {label}\n{r['萬']:.0f} 萬", (r["date"], r["萬"]), xytext=(0, -30),
+                        textcoords="offset points", ha="center", fontsize=8, color=RED,
+                        arrowprops=dict(arrowstyle="-", color=RED, lw=0.6))
+        if len(lows) == 4:
+            break
+    first = daily.iloc[0]
+    if first["date"].month == 1 and first["date"].day == 1:
+        ax.annotate("元旦：凌晨時段在前一年 12 月的檔案\n（該月未載入，數字偏低）", (first["date"], first["萬"]),
+                    xytext=(115, -25), textcoords="offset points", fontsize=7.5, color=GRAY,
+                    arrowprops=dict(arrowstyle="-", color=GRAY, lw=0.6))
+    top = daily.loc[daily["trips"].idxmax()]
+    nye = "（跨年夜）" if (top["date"].month, top["date"].day) == (12, 31) else ""
+    ax.annotate(f"{top['date']:%m/%d}{nye} 最高 {top['萬']:.0f} 萬", (top["date"], top["萬"]), xytext=(-10, 8),
+                textcoords="offset points", ha="right", fontsize=8)
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+    ax.set_ylabel("每日總人次（萬）")
+    ax.set_ylim(0, daily["萬"].max() * 1.12)
+    ax.set_title(f"全系統每日總運量（{PERIOD}）")
+    ax.grid(alpha=0.3)
+    ax.legend(loc="lower right", fontsize=9, ncol=2)
+    save(fig, "02a_daily_total.png")
 
 wd = daily[~daily["is_holiday"]]["萬"]
 hd = daily[daily["is_holiday"]]["萬"]
 print(f"[1] 共 {len(daily)} 天、總人次 {daily['trips'].sum() / 1e8:.2f} 億；工作日平均 {wd.mean():.1f} 萬、放假日平均 {hd.mean():.1f} 萬"
       f"（放假日是工作日的 {hd.mean() / wd.mean():.0%}）")
-print("    最低 5 天：", [(f"{r.date:%m/%d}", r.note, round(r.萬)) for r in daily.nsmallest(5, "trips").itertuples()])
+print("    最低 5 天：", [(f"{r.date:%Y-%m-%d}", r.note, round(r.萬)) for r in daily.nsmallest(5, "trips").itertuples()])
 print(f"    最高：{top['date']:%Y-%m-%d} {top['note']} {top['萬']:.1f} 萬")
 
 # %% 圖 2：工作日 vs 放假日 24 小時曲線

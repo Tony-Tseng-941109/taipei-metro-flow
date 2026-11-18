@@ -10,6 +10,28 @@
 - 下一步：
 -->
 
+## 步驟 4：清理資料並轉成 Parquet（2026-11-18，單月測試完成，待確認跑全部）
+- 完成：
+  - src/holidays.py：從 data.gov.tw API（資料集 14718）抓 106～116 年辦公日曆，同一年有「更新」版優先（114 年更新版為 BIG5），輸出 data/processed/holidays.csv（2017-01-01～2027-12-31，4,017 天）
+  - src/stations.py：掃描 data/raw 每個月份開頭的資料，產生 data/processed/station_alias.csv；遇到未知站名就報錯
+  - src/build_parquet.py：DuckDB 逐月轉檔，英文欄位＋型態轉換＋站名標準化＋ year/month/weekday/is_weekend/is_holiday，輸出 data/processed/od/year=YYYY/month=MM/srcYYYYMM_0.parquet，並自動對帳
+  - src/db.py：`query(sql)` → DataFrame；提供 od、holidays、station_alias 三個 view
+  - analysis/benchmark.py：CSV vs Parquet 的大小與查詢時間，各方法結果須一致
+- 關鍵數字（202512 測試）：
+  - 8,418,060 列 → 8,418,060 列，人次 70,016,035 = 70,016,035 ✔
+  - CSV 294 MB → Parquet 5.8 MB（51 倍），轉檔 19 秒
+  - 2026-01-01 的 51,408 列正確寫入 year=2026/month=01/
+  - 站名：原始 123 個 → 標準 120 個（G大坪林→大坪林、O景安→景安、O頭前庄→頭前庄、大橋頭站→大橋頭、BL板橋→板橋、Y板橋→板橋(環狀線)）
+  - 2017-01～2026-09 期間沒有站名更改，只有新增（環狀線 2020、廣慈/奉天宮 202609 首次出現）
+  - 效能（單月）：pandas 全欄位 16.7 秒 → DuckDB 查 Parquet 1.2 秒（快取後 0.1 秒）
+- 遇到的問題：
+  - `Path.resolve()` 把 Z: 展開成 UNC 路徑，DuckDB 無法建立資料夾 → 全部改用 `absolute()`
+  - benchmark 一開始 CSV 與 Parquet 結果差 3,657：CSV 寫法把檔內 2026-01-01 算進 2025 年 → 改成以日期判斷年份
+  - 步驟 3 的 9/25 人次偏低：辦公日曆顯示是中秋節
+- 下一步：
+  - 使用者確認後轉換全部月份（需等下載完成）；之後重跑 src/stations.py（2020～2023 年可能有新的站名寫法）與 benchmark（整年）
+  - 全部轉完後檢查：跨月份的重複列（例如元旦凌晨是否同時出現在 12 月與 1 月的檔案）
+
 ## 步驟 3：資料初探（2026-11-18）
 - 完成：
   - analysis/01_explore.py（# %% 分段）：編碼偵測、欄位／型態／缺值、基本統計、OD 組合結構、怪資料檢查、站名檢查、記憶體估算、3 張圖

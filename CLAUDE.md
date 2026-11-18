@@ -27,6 +27,11 @@
   - 同一地名有多種寫法：大坪林／G大坪林、景安／O景安、頭前庄／O頭前庄（進站用無代號、出站用有代號）；BL板橋與 Y板橋 是不同站；「大橋頭站」名稱多一個「站」字
   - 站名統一使用「台」（無「臺」）、無前後空白；有「進出同一站」的紀錄（約佔人次 1.1%）
   - 站數會隨新站通車增加（2025：119 站 → 202609：120 站）
+- 處理後資料（步驟 4）：`data/processed/od/year=YYYY/month=MM/srcYYYYMM_0.parquet`，依「該列日期」分區，檔名前綴為來源月份
+  - 欄位：date, hour, origin, destination, count, weekday(1=一…7=日), is_weekend, is_holiday（政府放假日，含週末；週六補班為 False）, year, month
+  - 站名已標準化，對照表 data/processed/station_alias.csv（由 src/stations.py 產生）；假日表 data/processed/holidays.csv（src/holidays.py）
+  - 查詢一律用 `from db import query`（src/db.py），view：od、holidays、station_alias
+  - 寫 SQL 時 WHERE 帶 year/month 可觸發分區裁剪
 - 記憶體：pandas 全字串每列約 71 B、優化型態（category + int8/int32）約 15 B → 全部月份分別約 63 GB／13 GB，RAM 32 GB 不適合一次讀完 → 每月轉 Parquet、用 DuckDB 查詢
 - 原始 CSV 很大：不要把整個檔案讀進對話，用 head、抽樣或 DuckDB 查詢檢查
 

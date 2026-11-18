@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent if "__file__" in globals() else Path.cwd()
+ROOT = Path(__file__).absolute().parent.parent if "__file__" in globals() else Path.cwd()
 sys.path.insert(0, str(ROOT / "src"))
 
 YM = "202609"  # 要檢查的月份

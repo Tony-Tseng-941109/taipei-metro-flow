@@ -28,7 +28,7 @@ INDEX_URL = (
     "https://data.taipei/api/dataset/63f31c7e-7fc3-418b-bd82-b95158755b4d"
     "/resource/eb481f58-1238-4cff-8caa-fa7bb20cb4f4/download"
 )
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).absolute().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 INDEX_PATH = RAW_DIR / "index.csv"
 

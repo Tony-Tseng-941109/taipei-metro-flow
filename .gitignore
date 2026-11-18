@@ -8,6 +8,10 @@ data/processed/
 # 金鑰與私密設定
 .env
 
+# Windows 截圖（可能含帳號、密碼等個資）
+螢幕擷取畫面*.png
+Screenshot*.png
+
 # Python 快取
 __pycache__/
 *.pyc

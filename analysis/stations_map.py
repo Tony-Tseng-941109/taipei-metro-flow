@@ -1,7 +1,7 @@
 # %% [markdown]
 # # 02 車站散布圖
 # 確認 data/processed/stations.csv 的座標與路線是否正確：畫出來應該看得出台北捷運路網的形狀。
-# 執行：.venv\Scripts\python.exe analysis/02_stations_map.py
+# 執行：.venv\Scripts\python.exe analysis/stations_map.py
 
 # %% 設定
 import math

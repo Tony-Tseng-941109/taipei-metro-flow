@@ -10,12 +10,26 @@
 - 下一步：
 -->
 
+## 步驟 6：基礎統計分析（2026-11-18，先用 2025 全年）
+- 完成：
+  - 依使用者指示，下載期間先把 2025 全年 12 個月轉成 Parquet（每月對帳皆一致，CSV 3.4 GB → Parquet 65 MB）
+  - src/analysis.py：data_range、daily_total、hourly_profile(station, direction)、station_ranking、top_od_pairs、weekday_hour_matrix、am_pm_ratio（只回傳 DataFrame，網站共用；日期條件同時帶 year 觸發分區裁剪）
+  - analysis/02_basic.py（--start/--end 參數）→ 6 張圖 02a～02f，每張都打開檢查並修正標註重疊、對數長條方向等問題
+  - analysis/02_stations_map.py 改名為 analysis/stations_map.py（避免與 02_basic.py 編號衝突）
+  - reports/findings.md 新增「分析 03」
+- 關鍵數字（2025）：7.67 億人次；工作日平均 227 萬、放假日 174 萬；尖峰 18 時 27.3 萬／小時；台北車站每日進出 30.0 萬；最大 OD 台北車站↔西門 1.51 萬／日；早晚進站比最高蘆洲 6.6、最低台大醫院 0.11
+- 遇到的問題：
+  - 停駛時段 02～04 在跨年等特殊日有零星資料，熱力圖改為一律留白
+  - 對數刻度的長條圖預設從軸左緣畫起，會誤導 → 改成從 1 往左右延伸
+  - 2025-01-01 凌晨在 od_202412（未下載）→ 圖上標註
+- 下一步：下載完成後轉換全部月份，再以 2017～2026 重跑 02_basic.py（第 1 張圖才看得到疫情）
+
 ## 步驟 5：車站座標與路線（2026-11-18）
 - 完成：
   - 資料來源調查：TDX（座標＋路線，需註冊並申請 Client Id／Secret，無金鑰呼叫回 401）、北捷「車站出入口座標」（免金鑰）→ 使用者決定先用免金鑰方案
   - src/stations.py 擴充：LINES（6 條線、含新北投／小碧潭／蘆洲支線的車站順序與官方色）、出入口座標下載與解析、`check_coverage()` 比對 OD 站名
   - data/processed/stations.csv：119 站（轉乘站 17 站），座標＝各站出口經緯度中位數
-  - analysis/02_stations_map.py → outputs/figures/stations.png（路網形狀正確）
+  - analysis/stations_map.py → outputs/figures/stations.png（路網形狀正確）
   - 建立 .env.example（TDX 金鑰欄位，供之後使用）
 - 關鍵數字：
   - 出入口 390 個 → 119 站；OD 原始站名 123 個：直接對到 117、經對照補上 6（BL板橋、Y板橋、G大坪林、O景安、O頭前庄、大橋頭站）、對不到 0

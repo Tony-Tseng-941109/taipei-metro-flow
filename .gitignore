@@ -1,0 +1,19 @@
+# 原始與處理後的大型資料（體積大，可由程式重新產生）
+data/raw/
+data/processed/
+
+# 虛擬環境
+.venv/
+
+# 金鑰與私密設定
+.env
+
+# Python 快取
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 編輯器 / 系統檔
+.vscode/
+.DS_Store
+Thumbs.db

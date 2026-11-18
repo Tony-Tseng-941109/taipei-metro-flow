@@ -1,0 +1,25 @@
+# 資料處理
+pandas          # 表格資料處理（DataFrame），清理、轉換、聚合的主力工具
+pyarrow         # 讀寫 Parquet 格式（欄式儲存、壓縮率高、讀取快），pandas 需要它
+duckdb          # 嵌入式分析資料庫，可直接用 SQL 查詢大型 CSV/Parquet，不必全部讀進記憶體
+numpy           # 數值運算基礎（pandas、scikit-learn 都依賴它）
+
+# 資料取得
+requests        # 用 HTTP 下載資料檔與呼叫開放資料 API
+tqdm            # 顯示下載與迴圈進度條
+python-dotenv   # 從 .env 讀取 API 金鑰等設定，避免寫死在程式裡
+
+# 分析
+scikit-learn    # 機器學習：分群（KMeans）、迴歸預測等
+networkx        # 圖論/網路分析：把車站當節點、OD 流量當邊，算中心性等指標
+
+# 視覺化
+matplotlib      # 產生靜態分析圖（輸出 PNG 到 outputs/figures/）
+plotly          # 互動式圖表（折線圖、熱力圖等），網站上使用
+pydeck          # 地圖視覺化（站點流量、OD 弧線圖），網站上使用
+
+# 網站
+streamlit       # 用純 Python 快速建立資料分析網站
+
+# 開發工具
+ipykernel       # 讓 VS Code 的 Jupyter 能用 # %% 逐段執行程式

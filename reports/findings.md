@@ -100,3 +100,13 @@
   - 三級警戒（2021-05-19～07-26）、Omicron（約 2022-04～06）的期間是圖上標註用的近似值
 - 圖：outputs/figures/02a～02f_*.png（全期間版本）
 - 腳本：analysis/02_basic.py、src/analysis.py
+
+## 分析 05：TDX 官方車站資料驗證
+- 問題：用「出入口座標中位數」算的站點位置準不準？人工整理的路線站序對不對？
+- 資料範圍：TDX v2 Rail/Metro Station、StationOfLine（TRTC、NTMC，2026-10 更新版）
+- 方法：analysis/tdx_check.py，以站名對應，計算兩者距離
+- 發現：
+  1. 119 站全部對得到，座標差距中位數 28 m、最大 112 m；差最多的是板橋、頭前庄、中正紀念堂等大型轉乘站（出口分散、TDX 給每條線各一個點）。
+  2. 6 條線的站序完全一致 → 路線圖與「站間順序」相關的分析可以放心使用 LINES。
+  3. 結論：現有 stations.csv 夠準，不需要換成 TDX 座標。
+- 腳本：analysis/tdx_check.py、src/tdx.py

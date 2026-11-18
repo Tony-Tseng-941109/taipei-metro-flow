@@ -33,7 +33,7 @@
   - 轉乘站合併成一站（Y板橋、BL板橋 → 板橋；G大坪林 → 大坪林 等），標準站名共 119 個，唯一來源是 src/stations.py 的 LINES
 - 車站座標（步驟 5）：data/processed/stations.csv（station_name, lines, lat, lon, n_exits），lines 以「|」分隔（站名本身可能含「/」）
   - 座標＝北捷「車站出入口座標」（data.gov.tw/128428，免金鑰，BIG5）每站出口的中位數；路線為 LINES 人工整理（含支線順序，可直接畫路線）
-  - TDX（需金鑰）尚未使用；若之後要更精確的站點座標再接
+  - TDX（金鑰在 .env）：src/tdx.py 的 `get(path)` 呼叫 API（自動換 token、429 自動重試）；原始 JSON 存 data/raw/tdx/。analysis/tdx_check.py 驗證：座標與 TDX 差距中位數 28 m、最大 112 m，6 條線站序完全一致 → stations.csv 維持現有做法
   - 查詢一律用 `from db import query`（src/db.py），view：od、holidays、station_alias
   - 寫 SQL 時 WHERE 帶 year/month 可觸發分區裁剪
 - 記憶體：pandas 全字串每列約 71 B、優化型態（category + int8/int32）約 15 B → 全部月份分別約 63 GB／13 GB，RAM 32 GB 不適合一次讀完 → 每月轉 Parquet、用 DuckDB 查詢

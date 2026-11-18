@@ -10,6 +10,20 @@
 - 下一步：
 -->
 
+## 步驟 5 補充：接上 TDX 並驗證車站資料（2026-11-19）
+- 完成：
+  - 使用者申請 TDX 金鑰並放入 .env（已確認被 .gitignore 排除）
+  - src/tdx.py：OAuth client credentials 換 token、`get(path)` 共用函式（429 呼叫太頻繁時等 3、6、12… 秒重試）
+  - 下載北捷（TRTC）與新北捷運（NTMC）的 Station、StationOfLine、Line → data/raw/tdx/*.json
+  - analysis/tdx_check.py：比對座標與站序
+- 關鍵數字：
+  - 119 站全部對得到；座標差距中位數 28 m、90% 72 m、最大 112 m（板橋、頭前庄等轉乘站，TDX 的兩個代號本身就相距 0.25 km）
+  - BL、BR、G、O、R、Y 六條線的站集合與順序都和 LINES 一致
+  - TDX 另有 NTMC「LB」12 站（頂埔～鶯桃福德，三鶯線），不在北捷 OD 資料內，不需處理
+- 決定：stations.csv **維持出入口中位數**，不改用 TDX 座標 —— 差距 ≤ 112 m，在全市地圖上看不出來，而且免金鑰方案讓別人不用申請帳號也能重現
+- 遇到的問題：環狀線屬於 NTMC，TRTC 只回傳 5 條線；連續呼叫會被限流（HTTP 429）
+- 下一步：之後若需要站間距離，可用 StationOfLine 的 CumulativeDistance（累計里程）
+
 ## 步驟 4 收尾＋步驟 6 全期間重跑（2026-11-19）
 - 完成：
   - 下載完成：117 個月全部到齊（201701～202609，33 GB），沒有失敗或殘留 .part

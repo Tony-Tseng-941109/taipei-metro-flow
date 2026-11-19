@@ -35,6 +35,7 @@ def home() -> None:
     st.markdown("""
 - **熱力地圖**：各站每小時進站／出站／淨流入的動態地圖，可播放一天的變化
 - **車站分群**：依工作日 24 小時人流曲線的形狀，用 K-means 把車站分成住宅型、辦公型等 4 群
+- **異常事件**：和「過去 8 週同星期同時段」相比人次明顯偏離的事件（颱風假、跨年、燈節、煙火…），可看實際 vs 預期曲線
 """)
 
     st.subheader("資料說明")
@@ -51,5 +52,6 @@ PAGES = [
     st.Page(home, title="首頁", icon="🏠", default=True),
     st.Page("views/1_熱力地圖.py", title="熱力地圖", icon="🗺️"),
     st.Page("views/2_車站分群.py", title="車站分群", icon="🧩"),
+    st.Page("views/4_異常事件.py", title="異常事件", icon="🚨"),
 ]
 st.navigation(PAGES).run()

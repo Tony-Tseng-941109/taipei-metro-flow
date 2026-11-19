@@ -11,6 +11,7 @@ python-dotenv   # 從 .env 讀取 API 金鑰等設定，避免寫死在程式裡
 
 # 分析
 scikit-learn    # 機器學習：分群（KMeans）、迴歸預測等
+lightgbm        # 梯度提升決策樹，預測人次（步驟 10 選做）
 networkx        # 圖論/網路分析：把車站當節點、OD 流量當邊，算中心性等指標
 
 # 視覺化

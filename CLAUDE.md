@@ -37,6 +37,21 @@
   - TDX（金鑰在 .env）：src/tdx.py 的 `get(path)` 呼叫 API（自動換 token、429 自動重試）；原始 JSON 存 data/raw/tdx/。analysis/tdx_check.py 驗證：座標與 TDX 差距中位數 28 m、最大 112 m，6 條線站序完全一致 → stations.csv 維持現有做法
   - 查詢一律用 `from db import query`（src/db.py），view：od、holidays、station_alias
   - 寫 SQL 時 WHERE 帶 year/month 可觸發分區裁剪
+- 天氣（步驟 11B）：中央氣象署 CODiS 逐時觀測，src/weather.py（`download` 下載、`build` 整理）
+  - 來源：CODiS 網頁使用的 API（POST https://codis.cwa.gov.tw/api/station，type=report_date，一次一站一個月）；雙北 25 站（署屬站臺北、淡水、板橋〔～2022〕、新北〔新店，2023～〕＋ 21 個自動站），2,081 個站月，原始 JSON.gz 在 data/raw/weather/codis/（50 MB）
+  - data/processed/weather.parquet（測站 × 逐時，152 萬列）：
+    | 欄位 | 說明 |
+    |---|---|
+    | station_id | 測站代碼（46 開頭署屬站、C0 自動站；第 6 碼＝遷站次數）；清單 data/processed/weather_stations.csv |
+    | time / date / hour | **時段起點**（日曆時間）：CODiS 的觀測時刻 − 1 小時，09:00 的雨量 → time 08:00，與捷運「08 時」對齊 |
+    | precip | 該小時降水量 mm；微量 T 記為 0 |
+    | precip_trace | 是否為 T 微量（< 0.5 mm，API 數值 -9.8；只有署屬站有） |
+    | temp | 氣溫 °C（時段結束時刻的瞬時值） |
+    | precip_code / temp_code | 原始特殊代碼（降水 -999.5、-999.6；氣溫 -99.5、-99.7 → 一律當缺值，CODiS 文件未列數值意義） |
+  - 缺值：各站 0～3.3%（自動站較多）；署屬站解析度 0.1 mm、自動站 0.5 mm
+  - data/processed/weather_mrt.parquet（捷運站 × 逐時，1,017 萬列）：每小時取「有資料的最近測站」（≤ 8 km），欄位 time, station_name, precip, temp, precip_station, precip_km, temp_station, temp_km；距離中位數 1.8 km，最遠新店約 6 km
+  - **和捷運資料合併時注意營運日**：捷運 (date, hour) 的日曆時間＝date + hour，hour < 5 時再 + 1 天
+  - 舊的 Open-Meteo 格點天氣（步驟 10 的 LightGBM 用）改名為 src/weather_openmeteo.py → data/processed/weather_hourly.csv
 - 記憶體：pandas 全字串每列約 71 B、優化型態（category + int8/int32）約 15 B → 全部月份分別約 63 GB／13 GB，RAM 32 GB 不適合一次讀完 → 每月轉 Parquet、用 DuckDB 查詢
 - 原始 CSV 很大：不要把整個檔案讀進對話，用 head、抽樣或 DuckDB 查詢檢查
 

@@ -10,6 +10,17 @@
 - 下一步：
 -->
 
+## 網站資料改用全期間（2026-11-19）
+- 完成：src/precompute.py 以 2017-01-01～2026-09-30 重跑，對帳一致（進站、出站合計都 = OD 總人次 6,902,381,636）
+- 關鍵數字：station_hour_daily 8,596,697 列、28.8 MB（原 2025 版 3.2 MB）；station_hour_avg 51,438 列、0.55 MB；3,560 天、119 站
+- 檢查：Streamlit AppTest 跑首頁與熱力地圖頁皆無例外；首頁指標顯示 2017-01-01～2026-09-30、69.02 億、平均每日 194 萬
+- 遇到的問題：本機開網站時首頁要 1～2 分鐘才完整顯示，重新整理後仍慢
+  - 讀 parquet + groupby 只要約 1 秒，st.cache_data 序列化也 < 1 秒 → 不是資料變大造成
+  - faulthandler 傾印顯示時間耗在 NAS 上的檔案系統呼叫：import 套件、Streamlit 內部呼叫 inspect.stack()（對每個已載入模組做 realpath／exists），.venv 與專案都在 Z:（\BeeStation）
+  - 推測解法：把 .venv 建在本機 C:（待使用者決定）
+- 注意：app/data 進 git，每次重跑 precompute 會在 git 歷史多存一份約 29 MB
+- 下一步：決定是否把 .venv 移到本機磁碟並重新量測
+
 ## 步驟 5 補充：接上 TDX 並驗證車站資料（2026-11-19）
 - 完成：
   - 使用者申請 TDX 金鑰並放入 .env（已確認被 .gitignore 排除）

@@ -106,4 +106,4 @@ ui.footer(f"""
 - 國定假日是拿一般日來比，偏離本來就大（例如春節），所以預設不列出
 - 2021 年三級警戒解封後，基準還停在低點，會出現一段假的「增加」，這是 8 週基準的限制
 - {ui.RING_NOTE}
-""", "- 廣場活動：「[臺北捷運廣場各場地活動日期及名稱](https://data.gov.tw/dataset/128521)」\n- 颱風假：[臺北市政府人事處](https://dop.gov.taipei/cp.aspx?n=EFE42F770DFD63FB)")
+""", "- 廣場活動：臺北大眾捷運股份有限公司 2017～2026 年「[臺北捷運廣場各場地活動日期及名稱](https://data.gov.tw/dataset/128521)」\n- 颱風假：[臺北市政府人事處](https://dop.gov.taipei/cp.aspx?n=EFE42F770DFD63FB)")

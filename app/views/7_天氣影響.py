@@ -87,4 +87,4 @@ ui.footer(f"""
 - 每站逐時對應最近的氣象站，距離中位數約 1.7 km；南港、新店較遠（約 5～6 km），較不準
 - 這是「相關」不是「因果」：例如機車族改搭捷運只是推測，資料看不到個人的交通方式
 - {ui.RING_NOTE}
-""", "- 天氣：中央氣象署「[CODiS 氣候觀測資料查詢服務](https://codis.cwa.gov.tw/StationData)」")
+""", "- 天氣：交通部中央氣象署「[CODiS 氣候觀測資料查詢服務](https://codis.cwa.gov.tw/StationData)」")

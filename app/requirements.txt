@@ -1,0 +1,9 @@
+# 只給網站（Streamlit Community Cloud）用：雲端會優先讀和 Home.py 同資料夾的這一份。
+# 在自己電腦跑下載、分析、預先聚合，請改裝根目錄的 requirements.txt。
+# 版本固定為本機測試過的版本，避免雲端裝到不相容的新版。
+streamlit==1.67.0   # 網站框架
+pandas==3.1.1       # 表格資料處理
+pyarrow==26.0.1     # 讀 Parquet
+numpy==2.4.6        # 數值運算（地圖顏色與大小）
+plotly==7.1.0       # 互動式圖表
+pydeck==0.9.3       # 地圖

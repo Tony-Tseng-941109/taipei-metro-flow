@@ -32,8 +32,14 @@ RING_NOTE = ("2023-05-23 起環狀線營運權移轉新北捷運，北捷資料�
              "這些站沒有出站人次，環狀線沿線各站的進站人次也因此少算（純環狀線站約少一半）。")
 SOURCE = """
 **資料來源**
-- 人流：臺北大眾捷運股份有限公司「[臺北捷運每日分時各站OD流量統計](https://data.gov.tw/dataset/128506)」（政府資料開放平臺）
-- 車站位置：同公司「[車站出入口座標](https://data.gov.tw/dataset/128428)」，取各站出入口的中位數
+- 人流：臺北大眾捷運股份有限公司 2017～2026 年「[臺北捷運各站分時進出量統計](https://data.gov.tw/dataset/128506)」（每日分時各站 OD 流量統計資料）
+- 車站位置：臺北大眾捷運股份有限公司 2026 年「[臺北捷運車站出入口座標](https://data.gov.tw/dataset/128428)」，取各站出入口的中位數
+- 工作日與放假日：行政院人事行政總處 2017～2027 年「[中華民國政府行政機關辦公日曆表](https://data.gov.tw/dataset/14718)」
+
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+本網站為學生作業，資料經清理與聚合，與上述機關無關。
 """
 
 
@@ -147,4 +153,5 @@ def footer(method: str, extra_source: str = "") -> None:
     """每頁最下方的「資料來源與方法說明」折疊區塊。"""
     st.divider()
     with st.expander("資料來源與方法說明"):
-        st.markdown(f"**方法**\n{method.strip()}\n\n{SOURCE.strip()}\n{extra_source.strip()}")
+        head, tail = SOURCE.strip().split("\n\n", 1)      # 各頁額外來源接在清單後面、授權聲明前面
+        st.markdown(f"**方法**\n{method.strip()}\n\n{head}\n{extra_source.strip()}\n\n{tail}")

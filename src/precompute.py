@@ -4,7 +4,7 @@
 先把「網站需要的粒度」算好存成小檔，網頁只讀小檔。
 
 用法：
-    .venv\\Scripts\\python.exe src/precompute.py                # 全部（基礎聚合 → 分群 → 異常 → 天氣，約 5 分鐘）
+    .venv\\Scripts\\python.exe src/precompute.py                # 全部（基礎聚合 → 分群 → 異常 → 疫情 → 天氣，約 5 分鐘）
     .venv\\Scripts\\python.exe src/precompute.py --base-only    # 只做基礎聚合（不重跑分析腳本）
 
 基礎聚合輸出：
@@ -20,6 +20,7 @@
 分析腳本輸出（依序執行，後面的會用到前面的結果）：
     analysis/03_clustering.py   station_clusters.csv、cluster_profiles.csv
     analysis/05_anomaly.py      anomaly_events.csv、anomaly_curves.parquet（需先有 data/processed/plaza_events.csv）
+    analysis/06_covid.py        covid_recovery.csv、covid_monthly.csv
     analysis/07_weather.py      weather_*.csv（需先有 data/processed/weather*.parquet）
 
 名詞：工作日 = is_holiday 為 False（含週六補班），放假日 = True，與 src/analysis.py 相同。
@@ -45,7 +46,7 @@ ROOT = Path(__file__).absolute().parent.parent
 APP_DATA = ROOT / "app" / "data"
 MAX_TOTAL_MB = 100          # app/data 總大小上限（GitHub 與免費部署的考量）
 TOP_N = 10
-SCRIPTS = [["analysis/03_clustering.py"], ["analysis/05_anomaly.py", "--no-lgbm"], ["analysis/07_weather.py"]]
+SCRIPTS = [["analysis/03_clustering.py"], ["analysis/05_anomaly.py", "--no-lgbm"], ["analysis/06_covid.py"], ["analysis/07_weather.py"]]
 
 
 def _size(p: Path) -> str:

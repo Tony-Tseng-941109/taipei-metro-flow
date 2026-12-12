@@ -41,12 +41,14 @@ HEAT = st.Page("views/1_熱力地圖.py", title="熱力地圖", icon="🗺️")
 STATION = st.Page("views/6_車站查詢.py", title="車站查詢", icon="🔎")
 CLUSTER = st.Page("views/2_車站分群.py", title="車站分群", icon="🧩")
 ANOMALY = st.Page("views/4_異常事件.py", title="異常事件", icon="🚨")
+COVID = st.Page("views/5_疫情前後.py", title="疫情前後", icon="😷")
 WEATHER = st.Page("views/7_天氣影響.py", title="天氣影響", icon="🌧️")
 INTRO = [
     (HEAT, "播放一天 24 小時，看早上人潮湧向市中心、晚上流回郊區。"),
     (STATION, "選一個車站，看 24 小時人流、最常去的 10 個目的地和歷年運量。"),
     (CLUSTER, "用 K-means 依人流曲線的形狀，把車站分成住宅型、辦公型等 4 群。"),
     (ANOMALY, "找出人次明顯偏離平常的日子：颱風假、跨年夜、疫情警戒。"),
+    (COVID, "和 2019 年相比，哪些站的人回來了、哪些站沒有？三級警戒時誰掉最多？"),
     (WEATHER, "下雨時哪些站人變少、哪些站反而變多？"),
 ]
 st.navigation([st.Page(home, title="首頁", icon="🏠", default=True), *(p for p, _ in INTRO)]).run()

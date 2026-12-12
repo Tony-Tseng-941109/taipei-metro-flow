@@ -5,3 +5,7 @@ primaryColor = "#257de0"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# 第一次在本機執行時，不要停下來詢問 email
+showEmailPrompt = false

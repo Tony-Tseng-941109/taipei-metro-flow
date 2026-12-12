@@ -10,6 +10,16 @@
 - 下一步：
 -->
 
+## 步驟 14：期末報告（2026-12-12）
+- 老師的繳交格式是 Word 架構檔（7 個段落）加上可執行的程式，不需要上台 → 不做簡報、展示腳本與問答
+- 完成：依架構檔填寫的 Word 報告（6 頁）、可雙擊 run.bat 執行的程式包（34 MB）。兩者放在 submission/，因含姓名學號不進 git
+- 檢查：程式包解壓縮後實際執行 run.bat，77 秒完成安裝並開啟網站；Python 3.10、3.11、3.12、3.14 都測過
+- 遇到的問題：
+  - 課程用 Python 3.10，但原本的套件版本需要 3.11 以上 → app/requirements.txt 依 Python 版本分兩組
+  - Streamlit 第一次執行會停下來問 email → config.toml 設 showEmailPrompt = false
+  - 「Parquet 快 21 倍」是資料在 NAS 時測的 → 在本機重測並更新 findings 分析 02
+- 下一步：使用者修改「課程學習心得」後上傳 Moodle
+
 ## 步驟 13：效能檢查與部署（2026-12-12）
 - **網站：https://taipei-metro-flow.streamlit.app/**；GitHub（公開）：https://github.com/Tony-Tseng-941109/taipei-metro-flow
 - 完成：

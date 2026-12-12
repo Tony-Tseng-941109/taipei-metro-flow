@@ -22,3 +22,6 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 繳交用檔案（含姓名、學號，不公開）
+submission/

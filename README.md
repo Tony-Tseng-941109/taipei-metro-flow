@@ -33,7 +33,7 @@
 
 ## 在自己的電腦執行
 
-需要 Python 3.11 以上。以下指令是 Windows PowerShell，在專案根目錄執行。
+開網站需要 Python 3.10 以上，完整重現需要 3.11 以上。以下指令是 Windows PowerShell，在專案根目錄執行。
 
 ### 只想開網站
 

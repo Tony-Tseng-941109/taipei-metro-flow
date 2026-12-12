@@ -144,9 +144,29 @@ def station_map(points: pd.DataFrame, tooltip: str, height: int = 600, zoom: flo
     st.pydeck_chart(deck, height=height)
 
 
-def header(icon: str, title: str, intro: str) -> None:
+def show(fig) -> None:
+    """顯示圖表。關掉工具列（手機上會蓋住標題）與拖曳縮放（手機上會卡住頁面捲動）。"""
+    fig.update_layout(dragmode=False)
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+
+MOBILE_CSS = """
+<style>
+.mobile-hint {display: none;}
+@media (max-width: 640px) {
+  h1 {font-size: 1.75rem !important;}
+  .mobile-hint {display: block; font-size: 0.85rem; background: #eef5fd; border-radius: 6px; padding: 6px 10px;}
+}
+</style>
+"""
+
+
+def header(icon: str, title: str, intro: str, filters: bool = True) -> None:
+    """頁面標題。手機上側邊欄預設收起，多顯示一行提示。"""
+    what = "選單與篩選條件" if filters else "選單"
     st.title(f"{icon} {title}")
     st.caption(intro)
+    st.html(MOBILE_CSS + f"<div class='mobile-hint'>點左上角 » 可以打開{what}</div>")
 
 
 def footer(method: str, extra_source: str = "") -> None:

@@ -96,7 +96,7 @@ for col, (direction, name) in zip(cols, [("entries", "進站"), ("exits", "出�
                         line=dict(color=ui.DIRECTIONS[name][1], width=2.5), hovertemplate="%{y:,.0f} 人次")
         fig.add_vrect(x0=e["sh_start"] - 0.5, x1=e["sh_end"] + 0.5, fillcolor="#f2a600", opacity=0.10, line_width=0)
         ui.style(fig, f"{station} {name}", height=340, xaxis=ui.HOUR_AXIS, yaxis=dict(title="人次", rangemode="tozero"))
-        st.plotly_chart(fig, width="stretch")
+        ui.show(fig)
 
 st.caption("淡黃底色＝事件涵蓋的時段。")
 

@@ -52,7 +52,7 @@ with right:
                         line=dict(color="#333", width=2, dash="dash"), hovertemplate="%{y:.1f}%")
         ui.style(fig, f"{label[c]}（{(cl['cluster'] == c).sum()} 站）", height=250,
                  xaxis={**ui.HOUR_AXIS, "title": None}, yaxis=dict(title="佔全日 %", range=[0, 15]))
-        st.plotly_chart(fig, width="stretch")
+        ui.show(fig)
         st.caption(ui.CLUSTER_DESC.get(groups.set_index("cluster").loc[c, "cluster_name"], ""))
     if not chosen:
         st.info("請在左側選擇至少一群")

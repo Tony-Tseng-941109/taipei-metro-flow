@@ -42,7 +42,7 @@ if view == "單一車站":
                         customdata=(d["ratio_rain"] / d["ratio_dry"] - 1) * 100, hovertemplate="%{y:,.0f} 人次（%{customdata:+.1f}%）")
         ui.style(fig, f"{station} {day_type}{direction}：平均每小時人次", height=430, xaxis=ui.HOUR_AXIS,
                  yaxis=dict(title="人次", rangemode="tozero"))
-        st.plotly_chart(fig, width="stretch")
+        ui.show(fig)
         st.caption("深夜的下雨樣本較少，數字比較不穩。")
 else:
     COLS = {"全部（06～23 時）": "eff", "工作日": "eff_workday", "放假日": "eff_holiday", "工作日早尖峰": "eff_am_peak"}
@@ -67,9 +67,9 @@ else:
         ok = m.dropna(subset=[col]).sort_values(col)
         for name, part in [("減少最多的 10 站", ok.head(10)), ("增加最多的 10 站", ok.tail(10)[::-1])]:
             st.markdown(f"**{name}**")
-            st.dataframe(part[["station_name", col, "cl"]].rename(columns={"station_name": "車站", col: "變化", "cl": "分群"}),
+            st.dataframe(part.assign(**{col: part[col] * 100})[["station_name", col, "cl"]].rename(columns={"station_name": "車站", col: "變化", "cl": "分群"}),
                          hide_index=True, width="stretch", height=265,
-                         column_config={"變化": st.column_config.NumberColumn(format="percent")})
+                         column_config={"變化": st.column_config.NumberColumn(format="%+.1f%%")})
 
     p = slot.pivot(index="時段", columns="雨量", values="效應").reindex(slot["時段"].unique())[["小雨", "中雨", "大雨"]]
     fig = go.Figure()
@@ -78,7 +78,7 @@ else:
                     textposition="outside", cliponaxis=False, hovertemplate="%{y}：%{x:+.1f}%<extra>" + r + "</extra>")
     ui.style(fig, "不同時段下雨，影響一樣嗎？（全部車站進站變化）", height=520, barmode="group", hovermode="closest",
              xaxis=dict(title="變化 %", range=[-12.5, 4]), yaxis=dict(autorange="reversed"))
-    st.plotly_chart(fig, width="stretch")
+    ui.show(fig)
 
 ui.footer(f"""
 - 正常值＝同站、同方向、同星期、同時段，前後 4 週內「前 3 小時都無雨」的中位數；變化＝下雨時的「實際 ÷ 正常值」相對無雨時的差

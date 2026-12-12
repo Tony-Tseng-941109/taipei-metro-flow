@@ -13,7 +13,7 @@ st.set_page_config(page_title="台北捷運人流大數據", page_icon="🚇", l
 
 def home() -> None:
     ui.header("🚇", "台北捷運人流大數據分析",
-              "「大數據與程式設計導論」期末專案：從近十年、每小時、站到站的搭乘紀錄，看台北人怎麼移動。")
+              "「大數據與程式設計導論」期末專案：從近十年、每小時、站到站的搭乘紀錄，看台北人怎麼移動。", filters=False)
     s = ui.load_summary()
     c1, c2, c3, c4 = st.columns([1, 1.4, 1, 1.1])
     c1.metric("資料筆數", f"{s['od_rows'] / 1e8:.2f} 億筆", help="每一筆＝某天某小時，從 A 站進、B 站出的人次")

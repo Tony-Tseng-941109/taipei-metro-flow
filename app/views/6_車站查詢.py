@@ -56,7 +56,7 @@ with left:
         fig.add_scatter(x=h["sh"], y=h[col], name=name, mode="lines", line=dict(color=color, width=2.5),
                         hovertemplate="%{y:,.0f} 人次")
     ui.style(fig, f"{year} 年{day_type}平均每小時人次", height=430, xaxis=ui.HOUR_AXIS, yaxis=dict(title="人次", rangemode="tozero"))
-    st.plotly_chart(fig, width="stretch")
+    ui.show(fig)
 with right:
     d = dest[(dest["year"] == year) & (dest["day_type"] == day_type) & (dest["station"] == station)].sort_values("rank")
     fig = go.Figure(go.Bar(
@@ -65,7 +65,7 @@ with right:
         customdata=d["share"] * 100, hovertemplate="%{y}：每日 %{x:,.0f} 人次，佔 %{customdata:.1f}%<extra></extra>"))
     ui.style(fig, f"從{station}出發，最常去的 10 站", height=430, hovermode="closest",
              xaxis=dict(title="平均每日人次", range=[0, float(d["trips_per_day"].max()) * 1.18]), yaxis=dict(autorange="reversed"))
-    st.plotly_chart(fig, width="stretch")
+    ui.show(fig)
 st.caption(f"這 10 站合計佔{station}出發旅客的 {d['share'].sum():.0%}。"
            + (" 2023-05-23 起目的地不含純環狀線車站。" if year >= 2023 else ""))
 
@@ -80,7 +80,7 @@ fig = go.Figure(go.Bar(x=labels, y=yr["avg"], marker_color=ui.ENTRY, text=yr["av
                        cliponaxis=False, customdata=yr["n"], hovertemplate="平均每日進站 %{y:,.0f} 人次<br>有營運 %{customdata} 天<extra></extra>"))
 ui.style(fig, "歷年運量：平均每日進站（全年）", height=360, hovermode="closest", xaxis=dict(type="category"),
          yaxis=dict(title="人次", range=[0, float(yr["avg"].max()) * 1.15]), bargap=0.35)
-st.plotly_chart(fig, width="stretch")
+ui.show(fig)
 if "Y" in stations.loc[station, "lines"].split("|"):
     st.warning("環狀線車站請不要直接比較 2023 年前後：2023-05-23 起，搭到純環狀線車站的旅次不再列入北捷資料，"
                "所以進站數字會突然變低（純環狀線站約少一半），不代表搭的人變少。")

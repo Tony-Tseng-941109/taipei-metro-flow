@@ -85,7 +85,7 @@ for name, color in zip(ui.CLUSTER_DESC, ["#257de0", "#f2a600", "#00b894", "#c039
 fig.add_hline(y=100, line=dict(color=ui.BASE, width=1, dash="dash"))
 fig.add_vrect(x0="2021-05-15", x1="2021-07-26", fillcolor="#888", opacity=0.18, line_width=0, annotation_text="三級警戒", annotation_position="top")
 ui.style(fig, "各類車站的逐月運量（2019 年同月＝100）", height=400, xaxis=dict(tickformat="%Y-%m"), yaxis=dict(title="指數", range=[0, 125]))
-st.plotly_chart(fig, width="stretch")
+ui.show(fig)
 st.caption("1、2 月會忽高忽低，因為每年春節落在不同月份。")
 
 # ---------------------------------------------------------------- 可能原因

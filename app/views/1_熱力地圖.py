@@ -2,64 +2,31 @@
 
 資料全部來自 app/data/ 的預先聚合檔（src/precompute.py 產生），不查 OD 明細。
 """
-import json
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
-import pydeck as pdk
 import streamlit as st
 
-DATA = Path(__file__).absolute().parent.parent / "data"
+import ui
+
 NO_SERVICE = {2, 3, 4}          # 停駛時段
 PLAY_INTERVAL = 0.8             # 播放時每幾秒前進一小時
 MAX_RADIUS = 650                # 最大圓點半徑（公尺）
-VIEW = pdk.ViewState(latitude=25.05, longitude=121.53, zoom=11, pitch=0)
 
-
-# ---------------------------------------------------------------- 讀檔（快取）
-@st.cache_data
-def load_avg() -> pd.DataFrame:
-    return pd.read_parquet(DATA / "station_hour_avg.parquet")
-
-
-@st.cache_data
-def load_daily() -> pd.DataFrame:
-    df = pd.read_parquet(DATA / "station_hour_daily.parquet")
-    df["station"] = df["station"].astype(str)
-    return df
-
-
-@st.cache_data
-def load_stations() -> pd.DataFrame:
-    return pd.read_csv(DATA / "stations.csv")
-
-
-@st.cache_data
-def load_lines() -> list[dict]:
-    lines = json.loads((DATA / "lines.json").read_text(encoding="utf-8"))
-    for ln in lines:
-        h = ln["color"].lstrip("#")
-        ln["rgb"] = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
-    return lines
-
-
-avg_all, daily_all, stations = load_avg(), load_daily(), load_stations()
+avg_all, stations = ui.load_avg(), ui.load_stations()
 
 # ---------------------------------------------------------------- 側欄：選資料
-st.sidebar.header("設定")
+st.sidebar.header("篩選")
 source = st.sidebar.radio("資料", ["工作日平均", "放假日平均", "指定日期"],
                           help="工作日＝政府辦公日（含週六補班）；放假日＝週末、國定假日與補假")
 metric = st.sidebar.radio("指標", ["進站", "出站", "淨流入"],
                           help="淨流入＝出站 − 進站：正（紅）代表人潮湧入、負（藍）代表人潮離開")
 
 if source == "指定日期":
-    dates = sorted(daily_all["date"].unique())
-    # 預設選最後一個「完整」的日子（2026-01-01 只有跨年凌晨幾小時）
-    n_hours = daily_all.groupby("date")["hour"].nunique()
-    default = n_hours[n_hours >= 19].index.max()
-    day = st.sidebar.date_input("日期", value=default, min_value=dates[0], max_value=dates[-1])
-    sel = daily_all[daily_all["date"] == day][["hour", "station", "entries", "exits"]]
+    sysd = ui.load_system_daily()
+    # 預設選最後一個「完整」的日子
+    default = sysd.loc[sysd["n_hours"] >= 19, "date"].max()
+    day = st.sidebar.date_input("日期", value=default, min_value=sysd["date"].min(), max_value=sysd["date"].max())
+    sel = ui.load_day(day)
     title = f"{day}"
     if sel.empty:
         st.warning(f"{day} 沒有資料")
@@ -68,11 +35,11 @@ if source == "指定日期":
 else:
     day_type = source[:3]
     # 天數太少（例如 2026 只有元旦凌晨）的年份平均沒有代表性，不列入選項
-    n = avg_all.groupby(["year", "day_type"])["n_days"].first().unstack()
+    n = avg_all.groupby(["year", "day_type"])["n_days"].max().unstack()
     years = sorted(n.index[n.sum(axis=1) >= 30], reverse=True)
     year = st.sidebar.selectbox("年份", years)
     sel = avg_all[(avg_all["year"] == year) & (avg_all["day_type"] == day_type)]
-    n_days = int(sel["n_days"].iloc[0]) if len(sel) else 0
+    n_days = int(sel["n_days"].max()) if len(sel) else 0
     sel = sel[["hour", "station", "entries", "exits"]]
     title = f"{year} 年{day_type}平均（{n_days} 天）"
 
@@ -129,27 +96,8 @@ def build_points(hour: int) -> pd.DataFrame:
     return df
 
 
-def make_deck(points: pd.DataFrame) -> pdk.Deck:
-    line_layer = pdk.Layer(
-        "PathLayer", load_lines(), get_path="path", get_color="rgb", width_min_pixels=2,
-        get_width=30, opacity=0.35, pickable=False,
-    )
-    dot_layer = pdk.Layer(
-        "ScatterplotLayer", points, get_position=["lon", "lat"], get_radius="radius",
-        get_fill_color="color", get_line_color=[80, 80, 80, 120], line_width_min_pixels=0.5,
-        stroked=True, pickable=True, auto_highlight=True,
-    )
-    return pdk.Deck(
-        layers=[line_layer, dot_layer], initial_view_state=VIEW,
-        map_provider="carto", map_style="light",
-        tooltip={"html": "<b>{station_name}</b>（{lines}）<br/>{info}",
-                 "style": {"fontSize": "13px"}},
-    )
-
-
 # ---------------------------------------------------------------- 播放控制
-st.title("🗺️ 動態熱力地圖")
-st.caption(f"{title}｜{metric}｜圓點面積與顏色代表人次"
+ui.header("🗺️", "動態熱力地圖", f"{title}｜{metric}｜圓點面積與顏色代表人次"
            + ("；紅＝湧入（出站多於進站）、藍＝離開" if metric == "淨流入" else "")
            + f"｜色階上限 {vmax:,.0f}")
 
@@ -180,7 +128,9 @@ def map_view():
     if hour in NO_SERVICE:
         st.info(f"{hour:02d}:00～{hour:02d}:59 捷運停駛")
     points = build_points(hour)
-    st.pydeck_chart(make_deck(points), height=640)
+    if hour < 2:
+        st.caption(f"{hour:02d} 時屬於前一個營運日，實際上是隔天凌晨。")
+    ui.station_map(points, "<b>{station_name}</b>（{lines}）<br/>{info}", height=640, zoom=11)
 
     if hour not in NO_SERVICE:
         st.markdown(f"**{hour:02d}:00～{hour:02d}:59 前 10 名**")
@@ -198,3 +148,10 @@ map_view()
 
 if no_exit and metric != "進站":
     st.caption("灰點：2023-05-23 起環狀線營運權移轉新北捷運，北捷資料不含這些站的出站人次。")
+
+ui.footer(f"""
+- 平均每日人次＝總人次 ÷ 該站當年實際有營運的天數
+- 淨流入＝出站 − 進站。色階上限固定為全天最大值，不同時段的顏色可以互相比較
+- 日期是「營運日」：00、01 時屬於前一個營運日，例如跨年夜散場的人潮記在 12/31 的 00、01 時
+- {ui.RING_NOTE}
+""")

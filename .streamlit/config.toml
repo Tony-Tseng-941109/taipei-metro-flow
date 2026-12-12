@@ -1,0 +1,7 @@
+# 固定淺色主題：地圖底圖與圖表配色都是為淺色背景設計的
+[theme]
+base = "light"
+primaryColor = "#257de0"
+
+[browser]
+gatherUsageStats = false

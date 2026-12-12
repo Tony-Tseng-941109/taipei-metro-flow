@@ -4,30 +4,17 @@
 基準＝同站、同方向、同星期、同時段「過去 8 週」正常日的中位數；|穩健 z| > 3 且偏離 ≥ 30 人為異常，
 同一天、相鄰時段、附近車站的異常合併成一個事件。
 """
-from pathlib import Path
-
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-DATA = Path(__file__).absolute().parent.parent / "data"
-WD = "一二三四五六日"
-SH_TICKS = {6: "06", 9: "09", 12: "12", 15: "15", 18: "18", 21: "21", 24: "00", 25: "01"}
+import ui
 
+ev = ui.load_csv("anomaly_events.csv", parse_dates=["date"], keep_default_na=False,
+                 dtype={"note": str, "plaza_events": str, "label": str})
+cv = ui.load_parquet("anomaly_curves.parquet")
 
-@st.cache_data
-def load() -> tuple[pd.DataFrame, pd.DataFrame]:
-    ev = pd.read_csv(DATA / "anomaly_events.csv", parse_dates=["date"], keep_default_na=False,
-                     dtype={"note": str, "plaza_events": str, "label": str})
-    cv = pd.read_parquet(DATA / "anomaly_curves.parquet")
-    return ev, cv
-
-
-ev, cv = load()
-
-st.title("🚨 異常事件")
-st.caption("基準＝同站、同方向（進/出）、同星期、同時段「過去 8 週」正常日的中位數；"
-           "穩健 z（以 MAD 計算）超過 3 且偏離 ≥ 30 人算異常，同一天、相鄰時段、附近車站的異常合併成一個事件。")
+ui.header("🚨", "異常事件", "和「過去 8 週同星期、同時段」相比，人次明顯偏離平常的事件。點選一列可以看當天的曲線。")
 
 # ---------------------------------------------------------------- 篩選
 st.sidebar.header("篩選")
@@ -60,7 +47,7 @@ if f.empty:
     st.stop()
 
 tbl = pd.DataFrame({
-    "日期": f["date"].dt.strftime("%Y-%m-%d") + "（" + f["wd"].map(lambda w: WD[w - 1]) + "）",
+    "日期": f["date"].dt.strftime("%Y-%m-%d") + "（" + f["wd"].map(lambda w: ui.WEEKDAYS[w - 1]) + "）",
     "時段": f["hour_start"].map("{:02d}".format) + "～" + f["hour_end"].map("{:02d}".format),
     "方向": f["sign"], "範圍": f["scope"], "站數": f["n_stations"],
     "偏離人次": f["excess"].round(0), "偏離 %": f["pct"] * 100,
@@ -79,7 +66,7 @@ if not rows:
 
 # ---------------------------------------------------------------- 實際 vs 預期
 e = f.iloc[i]
-title = f"{e['date']:%Y-%m-%d}（{WD[e['wd'] - 1]}{'，' + e['note'] if e['note'] else ''}）"
+title = f"{e['date']:%Y-%m-%d}（{ui.WEEKDAYS[e['wd'] - 1]}{'，' + e['note'] if e['note'] else ''}）"
 st.subheader(f"實際 vs 預期：{title}")
 c1, c2, c3 = st.columns(3)
 c1.metric("偏離人次", f"{e['excess']:+,.0f}", f"{e['pct']:+.0%}", delta_color="normal")
@@ -104,19 +91,19 @@ for col, (direction, name) in zip(cols, [("entries", "進站"), ("exits", "出�
             continue
         fig = go.Figure()
         fig.add_scatter(x=x["sh"], y=x["base"], name="預期（基準）", mode="lines",
-                        line=dict(color="#8C8C8C", width=2, dash="dash"))
-        fig.add_scatter(x=x["sh"], y=x["v"], name="實際", mode="lines+markers",
-                        line=dict(color="#C44E52", width=2.5), marker=dict(size=5))
-        lo, hi = e["sh_start"], e["sh_end"]
-        fig.add_vrect(x0=lo - 0.5, x1=hi + 0.5, fillcolor="#C44E52", opacity=0.07, line_width=0)
-        fig.update_layout(
-            title=dict(text=f"{station} {name}", font=dict(size=15)), height=330,
-            margin=dict(l=10, r=10, t=45, b=10), hovermode="x unified",
-            xaxis=dict(title="時段（營運日；00、01 為隔天凌晨）", tickvals=list(SH_TICKS), ticktext=list(SH_TICKS.values()),
-                       range=[5, 25.5]),
-            yaxis=dict(title="人次", rangemode="tozero"),
-            legend=dict(orientation="h", y=1.12, x=1, xanchor="right"),
-        )
+                        line=dict(color=ui.BASE, width=2, dash="dash"), hovertemplate="%{y:,.0f} 人次")
+        fig.add_scatter(x=x["sh"], y=x["v"], name="實際", mode="lines",
+                        line=dict(color=ui.DIRECTIONS[name][1], width=2.5), hovertemplate="%{y:,.0f} 人次")
+        fig.add_vrect(x0=e["sh_start"] - 0.5, x1=e["sh_end"] + 0.5, fillcolor="#f2a600", opacity=0.10, line_width=0)
+        ui.style(fig, f"{station} {name}", height=340, xaxis=ui.HOUR_AXIS, yaxis=dict(title="人次", rangemode="tozero"))
         st.plotly_chart(fig, width="stretch")
 
-st.caption("淡紅底色＝事件涵蓋的時段。02～04 時停駛不分析；國定假日的基準不適用（用一般日比較），所以預設不列出。")
+st.caption("淡黃底色＝事件涵蓋的時段。")
+
+ui.footer(f"""
+- 基準＝同站、同方向、同星期、同時段「過去 8 週」正常日的中位數，排除國定假日與補班日
+- 穩健 z＝（實際 − 基準）÷（1.4826 × MAD）。|z| > 3 且相差 30 人以上算異常；同一天、相鄰時段、附近車站的異常合併成一個事件
+- 國定假日是拿一般日來比，偏離本來就大（例如春節），所以預設不列出
+- 2021 年三級警戒解封後，基準還停在低點，會出現一段假的「增加」，這是 8 週基準的限制
+- {ui.RING_NOTE}
+""", "- 廣場活動：「[臺北捷運廣場各場地活動日期及名稱](https://data.gov.tw/dataset/128521)」\n- 颱風假：[臺北市政府人事處](https://dop.gov.taipei/cp.aspx?n=EFE42F770DFD63FB)")

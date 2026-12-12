@@ -91,7 +91,7 @@ df["date"] = pd.to_datetime(df["date"])
 # 營運時段：00、01 時記在「前一個營運日」（例：12/31 的 00 時 = 1/1 凌晨 0 點，跨年人潮在這裡）
 # → 排序與「相鄰時段」用 sh：05…23 → 5…23，00、01 → 24、25
 df["sh"] = np.where(df["hour"] < 5, df["hour"] + 24, df["hour"]).astype("int8")
-df = df[df["n_base"] >= MIN_BASE_OBS].copy()
+df = df[df["n_base"] >= MIN_BASE_OBS].sort_values(["date", "sh", "station", "dir"], ignore_index=True)  # 固定順序 → event_id 可重現
 print(f"有基準的格子：{len(df):,}（站 × 方向 × 時段 × 天），{df['date'].min().date()} ～ {df['date'].max().date()}")
 
 # %% 2. 殘差與穩健 z-score（MAD）

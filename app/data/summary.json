@@ -1,0 +1,11 @@
+{
+ "od_rows": 959282795,
+ "total_trips": 6902381636,
+ "n_days": 3560,
+ "n_stations": 119,
+ "date_min": "2017-01-01",
+ "date_max": "2026-09-30",
+ "avg_daily_trips": 1938871.2460674157,
+ "busiest_station": "台北車站",
+ "busiest_per_day": 273283.78146067413
+}
